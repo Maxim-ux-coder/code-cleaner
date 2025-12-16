@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        />
+        <title>Ucode - Clean Your Code</title>
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg:
+                --accent:
+                --input:
+            }
+            [data-theme="light"] {
+                --bg:
+                --accent:
+                --input:
+            }
+            * { box-sizing: border-box; transition: 0.3s; }
+            body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); margin: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+            .spinner { width: 60px; height: 60px; border: 5px solid rgba(0,200,83,0.2); border-radius: 50%; border-top-color: var(--accent); animation: spin 1s infinite; margin-bottom: 20px; }
+            @keyframes spin { to { transform: rotate(360deg); } }
+            header { background: var(--panel); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+            .logo { font-size: 1.8rem; font-weight: 800; color: var(--accent); display: flex; gap: 10px; align-items: center; }
+            .controls { display: flex; gap: 20px; align-items: center; }
+            .select-box { position: relative; display: flex; align-items: center;}
+            select {
+                appearance: none; -webkit-appearance: none; -moz-appearance: none;
+                background: var(--input); color: var(--text);
+                border: 2px solid var(--border);
+                padding: 10px 40px 10px 20px;
+                border-radius: 50px;
+                font-family: inherit; font-weight: 700; cursor: pointer; outline: none;
+                line-height: 1.5;
+            }
+            select:hover { border-color: var(--accent); }
+            select::-ms-expand { display: none; }
+            .arrow { position: absolute; right: 15px; pointer-events: none; color: var(--accent); font-size: 0.8rem; }
+            .theme-btn { cursor: pointer; font-size: 1.2rem; width: 45px; height: 45px; background: var(--input); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid var(--border); }
+            .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+            main { flex: 1; display: flex; padding: 30px; gap: 30px; max-width: 1600px; margin: 0 auto; width: 100%; overflow: hidden; }
+            .box { flex: 1; display: flex; flex-direction: column; background: var(--panel); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+            .box-head { padding: 15px 25px; background: var(--input); border-bottom: 1px solid var(--border); font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+            .icon-btn { background: transparent; border: none; color: var(--text); cursor: pointer; font-size: 1rem; padding: 5px 10px; opacity: 0.6; }
+            .icon-btn:hover { opacity: 1; color: var(--accent); }
+            textarea { flex: 1; background: var(--panel); color: var(--text); border: none; padding: 20px; font-family: 'Consolas', monospace; font-size: 14px; resize: none; outline: none; }
+            .actions { display: flex; flex-direction: column; justify-content: center; gap: 15px; }
+            .main-btn { background: var(--accent); color: white; border: none; width: 70px; height: 70px; border-radius: 50%; font-size: 1.8rem; cursor: pointer; box-shadow: 0 10px 20px rgba(0,200,83,0.3); display: flex; align-items: center; justify-content: center; }
+            .main-btn:hover { background: var(--hover); transform: scale(1.1); }
+            footer { text-align: center; padding: 15px; opacity: 0.7; font-size: 0.9rem; }
+            strong { color: var(--accent); }
+            @media (max-width: 900px) { main { flex-direction: column; overflow-y: auto; } .actions { flex-direction: row; } .main-btn { width: 100%; border-radius: 20px; height: 50px; } body { overflow: auto; height: auto; } }
+        </style>
+    </head>
+    <body data-theme="dark">
+        <div id="loader">
+            <div class="spinner"></div>
+            <div class="loader-text">Ucode</div>
+        </div>
+        <header>
+            <div class="logo"><i class="fas fa-code-branch"></i> Ucode</div>
+            <div class="controls">
+                <div class="select-box">
+                    <select
+                        id="langSelect"
+                        onchange="changeLang()"
+                    >
+                        <option value="en">English</option>
+                        <option value="ru">Русский</option>
+                        <option value="am">Հայերեն</option>
+                    </select>
+                    <i class="fas fa-chevron-down arrow"></i>
+                </div>
+                <div
+                    class="theme-btn"
+                    onclick="toggleTheme()"
+                >
+                    <i
+                        class="fas fa-moon"
+                        id="themeIcon"
+                    ></i>
+                </div>
+            </div>
+        </header>
+        <main>
+            <div class="box">
+                <div class="box-head">
+                    <span id="lblIn">Input</span
+                    ><button
+                        class="icon-btn"
+                        onclick="clearIn()"
+                    >
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                <textarea id="inCode"></textarea>
+            </div>
+            <div class="actions">
+                <button
+                    class="main-btn"
+                    onclick="runClean()"
+                >
+                    <i class="fas fa-magic"></i>
+                </button>
+            </div>
+            <div class="box">
+                <div class="box-head">
+                    <span id="lblOut">Output</span
+                    ><button
+                        class="icon-btn"
+                        onclick="copyOut()"
+                    >
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+                <textarea
+                    id="outCode"
+                    readonly
+                ></textarea>
+            </div>
+        </main>
+        <footer>Created by <strong>Maxim Mkrtchyan</strong></footer>
+        <div id="toast">Copied!</div>
+        <script>
+            const ui = {
+                en: {
+                    in: "Input Code",
+                    out: "Clean Code",
+                    ph: `// Paste code here...\nalert('Deleted');\nvar s = 'http://ok.com';`,
+                    msg: "Copied!",
+                },
+                ru: {
+                    in: "Исходный код",
+                    out: "Чистый код",
+                    ph: `// Вставьте код...\nalert('Удалено');\nvar s = 'http://ok.com';`,
+                    msg: "Скопировано!",
+                },
+                am: {
+                    in: "Մուտքային Կոդ",
+                    out: "Մաքուր Կոդ",
+                    ph: `// Տեղադրեք կոդը...\nalert('Ջնջված է');\nvar s = 'http://ok.com';`,
+                    msg: "Պատճենված է!",
+                },
+            };
+            window.onload = () => {
+                setTimeout(() => {
+                    document.getElementById("loader").style.display = "none";
+                    changeLang();
+                }, 800);
+            };
+            function toggleTheme() {
+                const b = document.body;
+                const isDark = b.getAttribute("data-theme") === "dark";
+                b.setAttribute("data-theme", isDark ? "light" : "dark");
+                document.getElementById("themeIcon").className = isDark
+                    ? "fas fa-sun"
+                    : "fas fa-moon";
+            }
+            function changeLang() {
+                const lang = document.getElementById("langSelect").value;
+                const t = ui[lang];
+                document.getElementById("lblIn").innerText = t.in;
+                document.getElementById("lblOut").innerText = t.out;
+                document.getElementById("inCode").placeholder = t.ph;
+                document.getElementById("toast").innerText = t.msg;
+            }
+            function runClean() {
+                const raw = document.getElementById("inCode").value;
+                const rx =
+                    /((?:["'])(?:\\.|(?!\2).)*\2|`(?:[^`\\]|\\.)*`|\/(?![*\/])(?:\\.|[^\\\/\r\n\[]|\\[^\r\n]|\[(?:\\.|[^\]\\\r\n])*\])+\/(?:[gimyus]{0,6})|https?:\/\/[\w\-\._~:/?#[\]@!$&'()*+,;=]+)|(\b(window\.)?alert\s*\((?:[^)(]|\((?:[^)(]+|\([^)(]*\))*\))*\)[;]?)|(<!--[\w\W]*?-->)|(\/\*[\w\W]*?\*\/)|(\/\/.*)|(#.*)/g;
+                const clean = raw.replace(rx, (m, protected) => {
+                    if (protected) return m;
+                    return "";
+                });
+                document.getElementById("outCode").value = clean
+                    .split("\n")
+                    .filter((l) => l.trim())
+                    .join("\n");
+                const btn = document.querySelector(".main-btn");
+                btn.style.transform = "scale(0.9)";
+                setTimeout(() => (btn.style.transform = "scale(1)"), 200);
+            }
+            function clearIn() {
+                document.getElementById("inCode").value = "";
+            }
+            function copyOut() {
+                const el = document.getElementById("outCode");
+                if (!el.value) return;
+                el.select();
+                navigator.clipboard.writeText(el.value);
+                const t = document.getElementById("toast");
+                t.className = "show";
+                setTimeout(() => (t.className = ""), 2000);
+            }
+        </script>
+    </body>
+</html>
